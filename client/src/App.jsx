@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./App.css";
 
 const SERVER = "http://localhost:5000";
 const API = `${SERVER}/api/notes`;
@@ -108,85 +109,116 @@ export default function App() {
     loadNotes();
   }
 
-  const pageStyle = { maxWidth: 500, margin: "40px auto", fontFamily: "sans-serif" };
-
   // ----- not logged in: show login / signup form -----
   if (!token) {
     return (
-      <div style={pageStyle}>
-        <h1>AI Notes</h1>
-        <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
-        <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <input
-            type="email"
-            value={authEmail}
-            onChange={(e) => setAuthEmail(e.target.value)}
-            placeholder="Email"
-            required
-          />
-          <input
-            type="password"
-            value={authPassword}
-            onChange={(e) => setAuthPassword(e.target.value)}
-            placeholder="Password (min 6 characters)"
-            required
-          />
-          <button type="submit">{mode === "login" ? "Log in" : "Sign up"}</button>
-        </form>
-        {authError && <p style={{ color: "crimson" }}>{authError}</p>}
-        <p>
-          {mode === "login" ? "No account yet? " : "Already have an account? "}
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === "login" ? "register" : "login");
-              setAuthError("");
-            }}
-          >
-            {mode === "login" ? "Sign up" : "Log in"}
-          </button>
-        </p>
+      <div className="page">
+        <h1 className="app-title">AI Notes</h1>
+        <div className="card">
+          <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
+          <form onSubmit={handleAuth} className="form-stack">
+            <input
+              className="input"
+              type="email"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+              placeholder="Email"
+              required
+            />
+            <input
+              className="input"
+              type="password"
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+              placeholder="Password (min 6 characters)"
+              required
+            />
+            <button className="btn" type="submit">
+              {mode === "login" ? "Log in" : "Sign up"}
+            </button>
+          </form>
+          {authError && <p className="error">{authError}</p>}
+          <p className="switch-mode">
+            {mode === "login" ? "No account yet? " : "Already have an account? "}
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => {
+                setMode(mode === "login" ? "register" : "login");
+                setAuthError("");
+              }}
+            >
+              {mode === "login" ? "Sign up" : "Log in"}
+            </button>
+          </p>
+        </div>
       </div>
     );
   }
 
   // ----- logged in: show the notes app -----
   return (
-    <div style={pageStyle}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1>AI Notes</h1>
-        <div>
-          <small>{userEmail}</small> <button onClick={logout}>Logout</button>
+    <div className="page">
+      <div className="app-header">
+        <h1 className="app-title">AI Notes</h1>
+        <div className="user-box">
+          <span className="user-email">{userEmail}</span>
+          <button className="btn btn-small btn-outline" onClick={logout}>
+            Logout
+          </button>
         </div>
       </div>
-      <form onSubmit={addNote}>
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Write a note"
-        />
-        <input
-          key={fileInputKey}
-          type="file"
-          accept=".pdf,.txt,.png,.jpg,.jpeg"
-          onChange={(e) => setFile(e.target.files[0])}
-        />
-        <button type="submit">Add</button>
-      </form>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      <ul>
-        {notes.map((n) => (
-          <li key={n._id}>
-            {n.text}{" "}
-            {n.fileUrl && (
-              <a href={`${SERVER}${n.fileUrl}`} target="_blank" rel="noreferrer">
-                {n.fileName}
-              </a>
-            )}{" "}
-            <button onClick={() => deleteNote(n._id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+
+      <div className="card">
+        <form onSubmit={addNote} className="form-stack">
+          <input
+            className="input"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Write a note"
+          />
+          <div className="note-form-row">
+            <input
+              className="file-input"
+              key={fileInputKey}
+              type="file"
+              accept=".pdf,.txt,.png,.jpg,.jpeg"
+              onChange={(e) => setFile(e.target.files[0])}
+            />
+            <button className="btn" type="submit">
+              Add
+            </button>
+          </div>
+        </form>
+        {error && <p className="error">{error}</p>}
+      </div>
+
+      {notes.length === 0 ? (
+        <p className="empty">No notes yet. Add your first one above.</p>
+      ) : (
+        <ul className="notes">
+          {notes.map((n) => (
+            <li key={n._id} className="note">
+              <div className="note-body">
+                <p className="note-text">{n.text}</p>
+                {n.fileUrl && (
+                  <a
+                    className="file-link"
+                    href={`${SERVER}${n.fileUrl}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    📎 {n.fileName}
+                  </a>
+                )}
+              </div>
+              <button className="btn btn-small btn-danger" onClick={() => deleteNote(n._id)}>
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
