@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const SERVER = "http://localhost:5000";
+const SERVER = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const API = `${SERVER}/api/notes`;
 const AUTH_API = `${SERVER}/api/auth`;
 
