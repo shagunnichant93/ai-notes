@@ -82,6 +82,9 @@ npm run dev
 
 Open http://localhost:5173.
 
+- Live app: https://ai-notes-nine-xi.vercel.app/
+- API: https://rag-chatbot-app-w3l2.onrender.com/health
+
 ## API
 
 Base URL: `http://localhost:5000`
